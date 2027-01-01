@@ -97,6 +97,9 @@ def parse():
             r['distinct_names']=len(distinct[(region,date)])
             r['economic_distinct']=len(distinct_econ[(region,date)])
             r['economic_distinct_pct']=100*r['economic_distinct']/r['distinct_names'] if r['distinct_names'] else np.nan
+            # Currency is a subset of the broad union. Dropping all currency-coded slots
+            # is conservative: names with multiple economic labels are also excluded.
+            r['economic_no_currency_pct']=100*(c['economic']-c['Currency'])/c['slots'] if c['slots'] else np.nan
             r['coverage_ok']=c['snapshots']>=MIN_SNAPSHOTS
             records.append(r)
     daily=pd.DataFrame(records)
@@ -143,7 +146,7 @@ def price_data():
 
 def summarize(daily,cpi):
     retained=daily[daily.coverage_ok].copy()
-    columns=['economic_pct','strict_pct','economic_top10_pct','strict_top10_pct','economic_distinct_pct']+[c+'_pct' for c in CATEGORIES]
+    columns=['economic_pct','strict_pct','economic_top10_pct','strict_top10_pct','economic_distinct_pct','economic_no_currency_pct']+[c+'_pct' for c in CATEGORIES]
     monthly=retained.groupby(['region','month'])[columns].mean().reset_index()
     counts=daily.groupby(['region','month']).agg(all_days=('date','size'),observed_days=('snapshots',lambda s:(s>0).sum()),valid_days=('coverage_ok','sum'),snapshots=('snapshots','sum'),slots=('slots','sum'),missing_volume=('missing_volume','sum')).reset_index()
     monthly=counts.merge(monthly,on=['region','month'],how='left')
@@ -158,7 +161,7 @@ def summarize(daily,cpi):
     corr=[]
     for region in REGIONS.values():
         A=monthly[monthly.region==region]
-        for measure,econ in [('economic_pct','mom_pct'),('strict_pct','mom_pct'),('economic_pct','yoy_pct'),('strict_pct','yoy_pct'),('economic_top10_pct','mom_pct'),('economic_distinct_pct','mom_pct')]:
+        for measure,econ in [('economic_pct','mom_pct'),('strict_pct','mom_pct'),('economic_pct','yoy_pct'),('strict_pct','yoy_pct'),('economic_top10_pct','mom_pct'),('economic_distinct_pct','mom_pct'),('economic_no_currency_pct','mom_pct')]:
             z=A.merge(cpi[(cpi.country=='TUR')&(cpi.metric=='Headline')],on='month').dropna(subset=[measure,econ])
             rho=float(spearmanr(z[measure],z[econ]).statistic)
             loo=[float(spearmanr(z.drop(index=i)[measure],z.drop(index=i)[econ]).statistic) for i in z.index]
@@ -179,7 +182,7 @@ def summarize(daily,cpi):
         z=retained[retained.region==region]
         for label,a,b in WINDOWS:
             zz=z[z.date.between(a,b)]
-            windows.append(dict(region=region,window=label,start=a,end=b,valid_days=len(zz),economic_pct=zz.economic_pct.mean(),strict_pct=zz.strict_pct.mean(),election_pct=zz.Election_pct.mean(), distinct_pct=zz.economic_distinct_pct.mean(),
+            windows.append(dict(region=region,window=label,start=a,end=b,valid_days=len(zz),economic_pct=zz.economic_pct.mean(),strict_pct=zz.strict_pct.mean(),election_pct=zz.Election_pct.mean(), distinct_pct=zz.economic_distinct_pct.mean(),no_currency_pct=zz.economic_no_currency_pct.mean(),
                                 prices_pct=zz.Prices_pct.mean(), income_pct=zz['Income/employment_pct'].mean(),
                                 currency_pct=zz.Currency_pct.mean(), housing_pct=zz.Housing_pct.mean()))
     pd.DataFrame(windows).to_csv(RESULTS/'election_windows.csv',index=False,float_format='%.6f')
@@ -193,7 +196,7 @@ def build():
     alignment.to_csv(RESULTS/'alignment_checks.csv',index=False,float_format='%.6f')
     summary={'snapshots':int(daily.snapshots.sum()),'slots':int(daily.slots.sum()),'missing_volume_pct':float(100*daily.missing_volume.sum()/daily.slots.sum()),'valid_days':int(daily.coverage_ok.sum()),'days_total':len(daily),'coverage_threshold':MIN_SNAPSHOTS,'audit':dict(audit),'paired':paired,'files':len(manifest)}
     def records(df):return json.loads(df.to_json(orient='records'))
-    data=dict(summary=summary,monthly=records(monthly),daily=records(daily[['region','date','snapshots','coverage_ok','economic_pct','strict_pct','economic_top10_pct','Election_pct']]),prices=records(cpi),correlations=corr,election_windows=windows,top_topics=records(topics),alignment_checks=records(alignment),window_topics=records(window_topics))
+    data=dict(summary=summary,monthly=records(monthly),daily=records(daily[['region','date','snapshots','coverage_ok','economic_pct','strict_pct','economic_top10_pct','economic_no_currency_pct','Election_pct']]),prices=records(cpi),correlations=corr,election_windows=windows,top_topics=records(topics),alignment_checks=records(alignment),window_topics=records(window_topics))
     (RESULTS/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     (DOCS/'data.js').write_text('window.PROJECT_DATA='+json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':'))+';\n',encoding='utf-8')
     print(json.dumps(summary,ensure_ascii=False,indent=2))

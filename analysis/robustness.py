@@ -33,14 +33,14 @@ def checks(daily, monthly, prices):
         prices[(prices.country == 'TUR') & (prices.metric == 'Headline')], on='month'
     ).sort_values('month')
     rows = []
-    for measure in ['economic_pct','strict_pct','economic_top10_pct','economic_distinct_pct']:
+    for measure in ['economic_pct','strict_pct','economic_top10_pct','economic_distinct_pct','economic_no_currency_pct']:
         stat, count, n = shift_correlation(national[measure], national.mom_pct)
         rows.append(dict(check='Monthly CPI alignment', measure=measure, statistic=stat,
                          unit='Spearman rho', extreme=count, shifts=n, reference_fraction=count/n))
     d = daily[daily.region == 'Türkiye'].sort_values('date').reset_index(drop=True)
     start = int(d.index[d.date == '2023-05-01'][0])
     assert len(d) == 365 and d.coverage_ok.all()
-    for measure in ['economic_pct','strict_pct','economic_distinct_pct','Election_pct']:
+    for measure in ['economic_pct','strict_pct','economic_distinct_pct','economic_no_currency_pct','Election_pct']:
         stat, count, n = shift_window_contrast(d[measure], start)
         rows.append(dict(check='Post- vs pre-election window', measure=measure, statistic=stat,
                          unit='percentage points', extreme=count, shifts=n, reference_fraction=count/n))

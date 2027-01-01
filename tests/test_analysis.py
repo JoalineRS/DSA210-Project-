@@ -1,5 +1,6 @@
 import csv
 import json
+import hashlib
 import sys
 import unittest
 from pathlib import Path
@@ -45,9 +46,21 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(m),24)
         self.assertTrue(all(int(x['valid_days'])==int(x['all_days']) for x in m))
 
+    def test_raw_provenance(self):
+        source=pd.read_csv(ROOT/'results/source_manifest.csv')
+        ids=pd.read_csv(ROOT/'data/source_files.csv')
+        self.assertEqual(len(source),24)
+        self.assertEqual(set(source.file),set(ids.file))
+        self.assertEqual(int(source.retained_slots.sum()),4512953)
+        for r in source.itertuples():
+            self.assertEqual(hashlib.sha256((ROOT/'data/raw'/r.file).read_bytes()).hexdigest(),r.sha256)
+        d=pd.read_csv(ROOT/'results/daily_attention.csv')
+        self.assertTrue(d.Currency.le(d.economic).all())
+        np.testing.assert_allclose(d.economic_no_currency_pct,100*(d.economic-d.Currency)/d.slots,atol=0.000001)
+
     def test_alignment_checks(self):
         a=pd.read_csv(ROOT/'results/alignment_checks.csv')
-        self.assertEqual(len(a),8)
+        self.assertEqual(len(a),10)
         self.assertTrue((a.extreme.between(1,a.shifts)).all())
         self.assertTrue(np.allclose(a.reference_fraction,a.extreme/a.shifts,atol=1e-6))
         stat,count,n=shift_correlation([1,3,2,5,4],[1,3,2,5,4])
@@ -59,6 +72,9 @@ class Tests(unittest.TestCase):
         broad=a[(a.check=='Post- vs pre-election window')&(a.measure=='economic_pct')].iloc[0]
         self.assertAlmostEqual(broad.statistic,1.672246,5)
         self.assertEqual(int(broad.extreme),1)
+        nc=a[(a.check=='Post- vs pre-election window')&(a.measure=='economic_no_currency_pct')].iloc[0]
+        self.assertAlmostEqual(nc.statistic,0.543415,5)
+        self.assertEqual(int(nc.extreme),43)
         c=pd.read_csv(ROOT/'results/coding_review.csv')
         audit=pd.read_csv(ROOT/'results/audit_sample.csv')
         pd.testing.assert_frame_equal(c[audit.columns],audit,check_dtype=False)
