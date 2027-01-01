@@ -12,7 +12,7 @@ As an Angolan student studying in Türkiye, I wanted to understand whether onlin
 
 ## Main finding
 
-**Trending topics highlighted shifts in economic attention, especially around the election, but did not reliably track the magnitude of monthly inflation.** Food prices grew particularly quickly in Türkiye relative to Angola. The post-election increase in economic attention was largely associated with currency and broad price/pay-hike vocabulary.
+**Trending topics highlighted shifts in economic attention, especially around the election, but did not reliably track the magnitude of monthly inflation.** Food prices grew particularly quickly in Türkiye relative to Angola. The post-election increase in economic attention was largely associated with currency and broad price/pay-hike vocabulary. A one-day-ahead regression improved on simple attention forecasts, but struggled with abrupt peaks.
 
 | Data at a glance | |
 |---|---:|
@@ -78,6 +78,27 @@ After the second round, recurring economic names included “Merkez Bankası” 
 
 Istanbul and Türkiye showed very similar broad shares over the year (0.604% and 0.596%). A matched-day block-bootstrap range for their mean difference spans zero. These lists may overlap, so their similarity is not evidence about individual citizens' opinions.
 
+## 4. Machine learning: can recent trends predict tomorrow's economic attention?
+
+**H3 (forecasting extension):** Earlier trend-list visibility helps predict the next day's national economic attention better than simple historical rules. This is a separate question from predicting inflation: the target is the next day's percentage of trend slots matching the broad economic vocabulary.
+
+I trained a multiple linear regression using yesterday's national economic share, the previous seven-day national average, yesterday's Istanbul economic share and yesterday's national election-topic share. The first seven days supply lagged values. I fitted the model on **267 days (July 8, 2022–March 31, 2023)** and evaluated it on **91 days (April 1–June 30, 2023)**, including both election rounds. I did not shuffle the dates or use the target day's observations as inputs.
+
+![Held-out daily forecasts and comparison with baseline models](results/forecast_evaluation.png)
+
+| Model (91 test days) | MAE (pp) ↓ | RMSE (pp) ↓ | R² ↑ |
+|---|---:|---:|---:|
+| Training mean | 0.722 | 1.165 | −0.120 |
+| Yesterday's value | 0.724 | 1.074 | 0.049 |
+| Previous seven-day mean | 0.797 | 1.131 | −0.054 |
+| **Multiple linear regression** | **0.660** | **0.982** | **0.205** |
+
+The regression reduced mean absolute error by **8.6%** relative to the best MAE baseline (training mean), and it also had the lowest RMSE. Its R² of 0.205 indicates limited explanatory power on the held-out dates. In particular, the model underestimated sharp peaks around and after the election. The average absolute error increased from 0.443 pp before the first round to 0.854 pp from May 14 onward, and the training-mean baseline was slightly better on the earlier subperiod.
+
+**H3 receives limited support on the held-out quarter:** the model improves on simple rules overall, but it cannot reliably anticipate abrupt attention shifts. This is an exploratory one-day-ahead forecasting exercise, not proof that online attention predicts actual inflation or future election events. The fixed model uses observed previous days during testing, not recursively predicted values.
+
+See the [model code](analysis/forecast.py), [trained coefficients and date split](results/forecast_model.json), [test predictions](results/forecast_predictions.csv) and [evaluation metrics by period](results/forecast_metrics.csv).
+
 ## How the analysis works
 
 1. **Collect and clean:** Use 24 original monthly #Seçim2023 trend archives. Convert collection timestamps to Türkiye time; check daily coverage, invalid names, empty snapshots and duplicates.
@@ -85,6 +106,7 @@ Istanbul and Türkiye showed very similar broad shares over the year (0.604% and
 3. **Normalize:** Divide matching trend slots by the number of observed slots per day; average daily shares within each month. Missing tweet-volume values (56.2%) are not treated as zero.
 4. **Compare:** Calculate headline and food CPI changes for both countries from the World Bank inflation database; join the Turkish inflation series with the 12 monthly attention shares.
 5. **Check:** Use rank correlations, alternative vocabularies, leave-one-month-out checks, circular calendar comparisons and matched-day block bootstrapping.
+6. **Forecast:** Use a chronological train/test split and compare multiple linear regression with three simple baselines on next-day economic attention.
 
 **Data sources:** [#Seçim2023 (Harvard Dataverse)](https://doi.org/10.7910/DVN/QJA1ZW), [World Bank Inflation Database](https://www.worldbank.org/en/brief/2025/05/04/inflation-database) and the [OSCE election report](https://odihr.osce.org/odihr/elections/turkiye/553966). The permitted course dataset is the core of the analysis; external CPI and calendar data supplement it. All file identifiers, extraction details, credits and hashes are documented in [data/SOURCES.md](data/SOURCES.md).
 
@@ -92,7 +114,7 @@ Istanbul and Türkiye showed very similar broad shares over the year (0.604% and
 
 If I were planning my move, Twitter trends would be useful for discovering which economic topics were becoming visible, but I would not use them as my main source for estimating changes in the cost of living.
 
-The keyword method only measures explicit names, not the sentiment or full context of tweets. A qualitative, AI-assisted [coding audit](results/coding_review.csv) found that 13 of 40 sampled matches were ambiguous; this is not independent human validation or a representative accuracy estimate. The 12 monthly points and observational election windows also limit generalization. Angola is included in the real-price comparison, not in the Twitter analysis, because there is no comparable Angolan trend dataset in this project.
+The keyword method only measures explicit names, not the sentiment or full context of tweets. A qualitative, AI-assisted [coding audit](results/coding_review.csv) found that 13 of 40 sampled matches were ambiguous; this is not independent human validation or a representative accuracy estimate. The 12 monthly points and observational election windows also limit generalization. The regression has only one held-out quarter and modest predictive performance; it forecasts measured topic visibility, not prices, and would benefit from a longer dataset. Angola is included in the real-price comparison, not in the Twitter analysis, because there is no comparable Angolan trend dataset in this project.
 
 ## Reproducibility
 
@@ -102,6 +124,7 @@ Original trend archives, the CPI extract, the analysis and calculated outputs ar
 python -m pip install -r requirements.txt
 python analysis/analyze.py
 python analysis/make_figures.py
+python analysis/forecast.py
 python analysis/build_site.py
 python -m unittest discover -s tests -v
 ```

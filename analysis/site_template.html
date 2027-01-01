@@ -15,7 +15,7 @@
 <body>
 <header class="hero">
 <div class="wrap">
-<nav class="nav"><b>DSA210 · Course project</b><div><a href="#attention">Online attention</a><a href="#prices">Price reality</a><a href="#method">Method</a></div></nav>
+<nav class="nav"><b>DSA210 · Course project</b><div><a href="#attention">Online attention</a><a href="#prices">Price reality</a><a href="#forecast">Forecasting</a><a href="#method">Method</a></div></nav>
 <div class="hero-grid">
 <div><div class="kicker">Angola → Türkiye · July 2022 – June 2023</div>
 <h1>Beyond the<br><em>digital narrative</em></h1>
@@ -64,6 +64,14 @@
 </div>
 </section>
 
+<section id="forecast"><div class="sec-title"><h2>Can recent trends predict tomorrow?</h2><p>A separate machine learning experiment predicts daily economic topic visibility, not inflation.</p></div>
+<article class="panel"><h3>Multiple linear regression · one-day-ahead forecasting</h3><p class="subtle">Four lagged inputs: yesterday's national and Istanbul economic shares, the preceding seven-day national average, and yesterday's national election-topic share. Fit on July 8–March 31 (267 days); test on April 1–June 30 (91 days). No random shuffling or target-day inputs.</p>
+<div class="controlbar"><label>Compare with <select id="forecastBaseline"><option value="train_mean">Training mean</option><option value="persistence">Yesterday's share</option><option value="rolling_7">Previous seven-day mean</option></select></label></div>
+<div id="forecastChart" class="chart"></div><div class="legend"><span style="--c:#234961">Observed</span><span style="--c:#b55e37">Linear regression</span><span style="--c:#167a77" id="forecastLegend">Training mean</span></div>
+<div class="grid2 grid-equal" style="margin-top:18px"><div><div class="controlbar"><label>Evaluation period <select id="forecastPeriod"><option>All test days</option><option>Before first round</option><option>First round onward</option></select></label></div><div class="table-wrap" id="forecastTable"></div><p class="note">Errors in percentage points; lower MAE and RMSE are better. R² can be negative.</p></div><div><h3>What the model tells us</h3><div class="insight" id="forecastInsight"></div><p class="note">The fitted model stays fixed; actual earlier days become available as each test day arrives. One held-out quarter, in an already explored year, does not establish future performance. Sharp peaks remain difficult to predict.</p></div></div>
+<p class="note">The source code and complete predictions are in the <a href="https://github.com/JoalineRS/DSA210-Project-/blob/main/analysis/forecast.py">GitHub repository</a>.</p></article>
+</section>
+
 <section id="method"><div class="sec-title"><h2>How I measured it</h2><p>Reproducible rather than black-box. The GitHub repository contains raw files, the classification rules, the Python analysis and the derived results.</p></div>
 <div class="panel"><div class="method">
 <article><h3>01 · Clean the data</h3><p>24 public gzip archives, one per region per month. Use the API collection time (<code>as_of</code>) converted to Türkiye time, retain July 1, 2022 – June 30, 2023, discard empty and duplicate snapshots. All 365 dates in both regions meet the working minimum of 60 nonempty snapshots.</p></article>
@@ -74,9 +82,10 @@
 <details><summary>Data sources and credits</summary><ul class="source-list"><li><a href="https://doi.org/10.7910/DVN/QJA1ZW">Najafi et al. — #Seçim2023, Harvard Dataverse V8</a> (24 monthly trend files in the supplied data folder).</li><li><a href="https://doi.org/10.1038/s41598-024-58006-w">Najafi et al. (2024), Scientific Reports 14, 8794.</a></li><li><a href="https://www.worldbank.org/en/brief/2025/05/04/inflation-database">Ha, Kose &amp; Ohnsorge — A Global Database of Inflation (World Bank, April 2025 edition)</a>; paper: Journal of International Money and Finance 137, 102896 (2023).</li></ul><p class="subtle">Sources retrieved January 1, 2027. The workbook's underlying headline and food indices are stored as a two-country extract, with full source links and file hashes documented in the repository.</p></details>
 </div></section>
 </main>
-<footer class="end"><div class="wrap"><h2>What I would take from the screen</h2><p>Online trends can reveal when currency and price topics become prominent, but they are not a substitute for actual price data. An international student needs both timely digital context and measurable economic indicators. The Turkish trend lists alone could not reliably describe the magnitude of the observed price changes.</p><p style="font-size:13px;color:#bed2cb">DSA210 · From Angola to Türkiye · Joaline Sebastiao</p><p><a href="https://github.com/JoalineRS/DSA210-Project-">Project repository, source data and analysis</a></p></div></footer>
+<footer class="end"><div class="wrap"><h2>What I would take from the screen</h2><p>Online trends can reveal when currency and price topics become prominent, but they are not a substitute for actual price data. An international student needs both timely digital context and measurable economic indicators. Regression offered modest improvements in forecasting next-day attention, but the Turkish trend lists alone could not reliably describe the magnitude of the observed price changes.</p><p style="font-size:13px;color:#bed2cb">DSA210 · From Angola to Türkiye · Joaline Sebastiao</p><p><a href="https://github.com/JoalineRS/DSA210-Project-">Project repository, source data and analysis</a></p></div></footer>
 
 <script>/*__DATA__*/</script>
+<script>/*__FORECAST__*/</script>
 <script>
 "use strict";
 const D=window.PROJECT_DATA,$=id=>document.getElementById(id);
@@ -87,7 +96,7 @@ const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll
 const months=D.monthly.filter(x=>x.region==="Türkiye").map(x=>x.month);
 const fmtMonth=s=>new Date(s+"-02T12:00:00Z").toLocaleString("en-US",{month:"short",year:"2-digit",timeZone:"UTC"});
 function table(headers,rows){return "<table><thead><tr>"+headers.map((h,i)=>'<th class="'+(i?"num":"")+'">'+esc(h)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(row=>"<tr>"+row.map((v,i)=>'<td class="'+(i?"num":"")+'">'+esc(v)+"</td>").join("")+"</tr>").join("")+"</tbody></table>"}
-function chart(id,labels,series,{yMin=0,yMax=null,unit="",decimals=1,shade=null}={}){
+function chart(id,labels,series,{yMin=0,yMax=null,unit="",decimals=1,shade=null,tickEvery=2,points=true}={}){
  const W=700,H=315,L=64,R=22,T=20,B=42,PW=W-L-R,PH=H-T-B;
  let values=series.flatMap(s=>s.values).filter(v=>Number.isFinite(v));
  let max=yMax??Math.max(yMin+.1,...values)*1.12;
@@ -97,10 +106,10 @@ function chart(id,labels,series,{yMin=0,yMax=null,unit="",decimals=1,shade=null}
  for(let i=0;i<=4;i++){let v=yMin+(max-yMin)*i/4;let yy=y(v);body+='<line class="gridline" x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end">'+esc(v.toFixed(decimals)+unit)+'</text>'}
  if(shade!==null){let xx=x(shade);body+='<rect x="'+Math.max(L,xx-PW/(labels.length-1)/2)+'" y="'+T+'" width="'+PW/(labels.length-1)+'" height="'+PH+'" fill="#e8d8b3" opacity=".32"/>'}
  body+='<line class="axis" x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'"/>';
- labels.forEach((label,i)=>{if(i%2===0||i===labels.length-1)body+='<text x="'+x(i)+'" y="'+(H-14)+'" text-anchor="middle">'+esc(label)+'</text>'});
+ labels.forEach((label,i)=>{if(i%tickEvery===0||i===labels.length-1)body+='<text x="'+x(i)+'" y="'+(H-14)+'" text-anchor="middle">'+esc(label)+'</text>'});
  for(let s of series){let points=s.values.map((v,i)=>Number.isFinite(v)?x(i)+","+y(v):null);let segments=[],seg=[];for(let p of points){if(p===null){if(seg.length)segments.push(seg);seg=[]}else seg.push(p)}if(seg.length)segments.push(seg);
  for(let ps of segments)body+='<polyline class="plotline" stroke="'+s.color+'" points="'+ps.join(" ")+'"/>';
- s.values.forEach((v,i)=>{if(Number.isFinite(v))body+='<circle class="dot" cx="'+x(i)+'" cy="'+y(v)+'" r="4.8" fill="'+s.color+'"><title>'+esc(s.name+" · "+labels[i]+": "+v.toFixed(2)+unit)+'</title></circle>'})}
+ if(points)s.values.forEach((v,i)=>{if(Number.isFinite(v))body+='<circle class="dot" cx="'+x(i)+'" cy="'+y(v)+'" r="4.8" fill="'+s.color+'"><title>'+esc(s.name+" · "+labels[i]+": "+v.toFixed(2)+unit)+'</title></circle>'})}
  $(id).innerHTML='<svg role="img" aria-label="'+esc(series.map(s=>s.name).join(" and "))+'" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
 }
 function priceAt(country,metric,month="2023-06"){return D.prices.find(r=>r.country===country&&r.metric===metric&&r.month===month)}
@@ -120,6 +129,19 @@ function renderAttention(){
  renderTopics();
 }
 function renderTopics(){let a=D.top_topics.filter(x=>x.region===$("region").value&&x.category===$("topicCat").value).slice(0,8),max=Math.max(1,...a.map(x=>x.appearances));$("topics").innerHTML=a.length?a.map(x=>'<div class="barrow"><span title="'+esc(x.topic)+'">'+esc(x.topic)+'</span><div class="track"><div class="fill" style="width:'+100*x.appearances/max+'%"></div></div><strong style="text-align:right">'+num(x.appearances)+'</strong></div>').join(""):"<p>No matching topic names.</p>"}
+function renderForecast(){
+ const F=window.FORECAST_DATA,baseline=$("forecastBaseline").value,period=$("forecastPeriod").value;
+ const labels={train_mean:"Training mean",persistence:"Yesterday's share",rolling_7:"Previous seven-day mean"};
+ const rows=F.predictions.filter(x=>period==="All test days"||(period==="Before first round"?x.date<"2023-05-14":x.date>="2023-05-14"));
+ const dates=rows.map(x=>new Date(x.date+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}));
+ chart("forecastChart",dates,[{name:"Observed",color:colors.other,values:rows.map(x=>x.actual)},{name:"Linear regression",color:colors.TR,values:rows.map(x=>x.linear_regression)},{name:labels[baseline],color:colors.AO,values:rows.map(x=>x[baseline])}],{unit:"%",decimals:1,tickEvery:Math.ceil((rows.length-1)/5),points:false});
+ $("forecastLegend").textContent=labels[baseline];
+ const metrics=F.metrics.filter(x=>x.period===period),reg=metrics.find(x=>x.model==="linear_regression");
+ const best=metrics.filter(x=>x.model!=="linear_regression").reduce((a,b)=>a.mae_pp<b.mae_pp?a:b);
+ $("forecastTable").innerHTML=table(["Method","MAE","RMSE","R²"],metrics.map(x=>[x.label,x.mae_pp.toFixed(3),x.rmse_pp.toFixed(3),x.r2.toFixed(3)]));
+ const gain=100*(best.mae_pp-reg.mae_pp)/best.mae_pp;
+ $("forecastInsight").textContent=reg.days+" days: regression MAE "+reg.mae_pp.toFixed(3)+" pp, "+(gain>=0?gain.toFixed(1)+"% lower":(-gain).toFixed(1)+"% higher")+" than the best MAE baseline ("+best.label.toLowerCase()+"). R² = "+reg.r2.toFixed(3)+".";
+}
 function init(){
  $("heroTR").textContent="+"+pct(priceAt("TUR","Headline").price_index_june22-100,1);
  $("heroAO").textContent="+"+pct(priceAt("AGO","Headline").price_index_june22-100,1);
@@ -147,7 +169,8 @@ function init(){
  let d=D.summary.paired;$("difference").textContent=(d.mean_diff_pp>=0?"+":"")+d.mean_diff_pp.toFixed(3)+" pp";
  $("interval").textContent="Mean Istanbul minus Türkiye across "+d.matched_days+" paired days. Descriptive block-bootstrap range (95%): "+d.bootstrap_95[0].toFixed(3)+" to "+d.bootstrap_95[1].toFixed(3)+" percentage points.";
  $("region").addEventListener("change",renderAttention);$("vocab").addEventListener("change",renderAttention);$("topicCat").addEventListener("change",renderTopics);$("basket").addEventListener("change",renderPrices);$("budget").addEventListener("input",renderBudget);
- renderPrices();renderAttention();
+ $("forecastBaseline").addEventListener("change",renderForecast);$("forecastPeriod").addEventListener("change",renderForecast);
+ renderPrices();renderAttention();renderForecast();
 }
 init();
 </script></body></html>

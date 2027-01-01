@@ -1,0 +1,13 @@
+period,model,label,days,mae_pp,rmse_pp,r2
+All test days,train_mean,Training mean,91,0.722189466,1.165456878,-0.119658549
+All test days,persistence,Yesterday's share,91,0.723697275,1.074169600,0.048872153
+All test days,rolling_7,Previous 7-day mean,91,0.796548188,1.130591418,-0.053669846
+All test days,linear_regression,Linear regression,91,0.659813942,0.982081906,0.204960692
+Before first round,train_mean,Training mean,43,0.423761026,0.496476095,-0.009668342
+Before first round,persistence,Yesterday's share,43,0.536033767,0.714390639,-1.090516336
+Before first round,rolling_7,Previous 7-day mean,43,0.454428714,0.548254813,-0.231252036
+Before first round,linear_regression,Linear regression,43,0.443089948,0.529124018,-0.146824618
+First round onward,train_mean,Training mean,48,0.989531610,1.534365774,-0.331775198
+First round onward,persistence,Yesterday's share,48,0.891812500,1.315407483,0.021200510
+First round onward,rolling_7,Previous 7-day mean,48,1.103030217,1.467668781,-0.218510373
+First round onward,linear_regression,Linear regression,48,0.853962520,1.256062941,0.107525281

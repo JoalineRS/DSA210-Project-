@@ -1,0 +1,17 @@
+{
+  "target": "National broad economic trend-slot share (%)",
+  "train_start": "2022-07-08",
+  "train_end": "2023-03-31",
+  "train_days": 267,
+  "test_start": "2023-04-01",
+  "test_end": "2023-06-30",
+  "test_days": 91,
+  "intercept": 0.2244493925391679,
+  "coefficients": {
+    "national_yesterday": 0.4143413432728751,
+    "national_previous_7_mean": 0.2591126538894138,
+    "istanbul_yesterday": -0.13063287341619925,
+    "election_yesterday": 0.0029577951682572385
+  },
+  "training_mean": 0.48970237453183524
+}

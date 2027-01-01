@@ -8,6 +8,8 @@
 - **H1 (inflation alignment):** Monthly economic attention tends to move with Turkish headline inflation. The null reference is no special alignment of the two time series; the observed rank correlation is compared with their circularly shifted alignments.
 - **H2 (election timing):** Economic topic visibility differs between the 13 days before the first election round and the 13 days after the second. The null reference is no special placement of these windows in the observed year.
 
+- **H3 (forecasting extension):** A lagged linear regression predicts the next day's measured national economic visibility better than simple historical forecasts. Evaluation is predictive, not a significance test.
+
 These hypotheses organize the exploratory analysis; they were formulated during the project, not preregistered. The tests below use reference distributions that retain temporal ordering. Neither election timing nor social media exposure was randomly assigned.
 
 ## Data and validity
@@ -52,6 +54,22 @@ For H1, rotate the 12 monthly CPI values relative to the attention sequence, pre
 **H1 is not supported:** the aligned monthly associations are not unusual compared with shifted alignments. **H2 is descriptively supported for broad vocabulary:** the observed rise (post minus pre) has the largest absolute contrast across the 365 shifted placements, and remains unusual with the distinct-name measure. The strict-price rise is far less distinctive, and the broad contrast becomes considerably smaller and less unusual when all currency matches are excluded. The headline result is therefore sensitive to topic definition, despite being robust to repeated names.
 
 These are conditional randomization-reference fractions, not unconditional p-values: treating all circular shifts as equally plausible would require a uniform relative-phase assumption. Trends, seasonality, selected windows, and the year-end seam can violate that assumption. For this observational single-year project the checks are exploratory, not proof of significance, causation, or generalization. See [alignment checks](../results/alignment_checks.csv) and [implementation](robustness.py).
+
+## Predictive modelling: one-day-ahead national attention
+
+The regression asks whether daily information available at the end of day t−1 can help predict national broad economic trend-slot share on day t. It does not use contemporaneous monthly CPI, target-day trend data, actual election outcomes or future values. I restrict the model to the complete coverage-checked daily calendar in the study year.
+
+- **Features:** previous day's national economic share; mean national share over the previous seven days (t−7 through t−1); previous day's Istanbul economic share; previous day's national explicit election-topic share. All shares are percentages. The target is the same broad measure defined above; the first seven rows cannot be used because they lack a full preceding week.
+- **Model:** scikit-learn ordinary least squares (`LinearRegression`) with an intercept and four numerical features. Predicted percentages are clipped to the valid 0–100 range. No hyperparameter search, feature scaling, random split or test-set refitting is used.
+- **Chronological split:** July 8, 2022–March 31, 2023 (267 target dates; approximately three quarters of the eligible rows) for fitting. April 1–June 30, 2023 (91 dates) for evaluation. The election-period quarter is held out to examine performance under changing attention. For each test date the fitted model receives only actually observed earlier daily values, so this is one-day-ahead forecasting, not a 91-day forecast generated in March.
+- **Baselines:** constant training-period target mean; persistence (yesterday's national share); previous seven-day mean. All use only information available before the predicted day.
+- **Metrics:** MAE measures mean absolute prediction error in percentage points; RMSE penalizes large errors more heavily and has the same units; R² compares squared error with the squared deviation from the observed test-set mean (negative values are possible). MAE is the main comparison because it is easy to interpret. Also report errors for April 1–May 13 and May 14–June 30, without refitting, to describe changing conditions.
+
+On the 91 held-out dates, MAE is 0.660 pp for regression versus 0.722 (training mean), 0.724 (persistence) and 0.797 (rolling mean). RMSE is 0.982 pp and R² is 0.205 for regression; the complete scores and period breakdown are in [forecast_metrics.csv](../results/forecast_metrics.csv). The regression improves the full-quarter average but misses some sudden peaks; its MAE is 0.443 pp before the first round and 0.854 pp from the first round onward. Earlier test-period MAE is slightly lower for the constant training mean (0.424 pp). Therefore the improvement is modest and not uniform across time.
+
+The fitted equation uses an intercept of 0.2244 and coefficients of 0.4143 (national yesterday), 0.2591 (national preceding seven-day average), −0.1306 (Istanbul yesterday) and 0.0030 (election yesterday). Because the national and Istanbul measures overlap and the national lag also contributes to the rolling mean, the coefficients are predictive associations, not independent causal effects. The model is deliberately simple, formulated after the earlier exploratory analysis, and the single holdout within an already explored year is not a prospective or independent external validation.
+
+The [forecast.py](forecast.py) script generates the [model metadata](../results/forecast_model.json), [date-level predictions](../results/forecast_predictions.csv), metrics and evaluation figure. Unit tests check the time split, feature construction, absence of future-target leakage, prediction bounds, and agreement with saved metrics.
 
 ## Limitations
 
