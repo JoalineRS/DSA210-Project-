@@ -2,6 +2,8 @@
 
 **Joaline Sebastiao · DSA210 · Fall 2026 · Sabancı University**
 
+[**View the interactive project website**](https://joaliners.github.io/DSA210-Project-/)
+
 *Can Twitter trends tell an international student how quickly the cost of living is changing?*
 
 As an Angolan student studying in Türkiye, I wanted to understand whether online conversations during the 2023 Turkish election period reflected the economic pressures I would want to know about when moving to another country. I use Türkiye's #Seçim2023 trend data and compare real price developments in Türkiye with Angola, my home country.
@@ -20,7 +22,7 @@ As an Angolan student studying in Türkiye, I wanted to understand whether onlin
 | Matched daily observations | 365 days in each of 2 regions |
 | Monthly inflation comparisons | 12 months |
 
-The findings and figures below can be reviewed directly on GitHub, without any downloads. The interactive website source is in [docs/index.html](docs/index.html); the [technical methods](analysis/METHODS.md), [data provenance](data/SOURCES.md) and [calculated outputs](results/) are available for deeper review.
+The findings and figures below can be reviewed directly on GitHub, without any downloads. The [interactive website source](docs/index.html), [technical methods](analysis/METHODS.md), [data provenance](data/SOURCES.md) and [calculated outputs](results/) are available for deeper review.
 
 ## 1. The real economy: Türkiye versus Angola
 
