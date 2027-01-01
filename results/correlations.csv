@@ -1,0 +1,13 @@
+region,attention,inflation,n,rho,loo_min,loo_max
+Türkiye,economic_pct,mom_pct,12,-0.244755,-0.572727,-0.154545
+Türkiye,strict_pct,mom_pct,12,0.223776,0.018182,0.500000
+Türkiye,economic_pct,yoy_pct,12,-0.503497,-0.681818,-0.354545
+Türkiye,strict_pct,yoy_pct,12,0.321678,0.209091,0.518182
+Türkiye,economic_top10_pct,mom_pct,12,-0.216783,-0.545455,-0.090909
+Türkiye,economic_distinct_pct,mom_pct,12,-0.279720,-0.609091,-0.200000
+Istanbul,economic_pct,mom_pct,12,-0.244755,-0.572727,-0.154545
+Istanbul,strict_pct,mom_pct,12,0.223776,0.018182,0.500000
+Istanbul,economic_pct,yoy_pct,12,-0.503497,-0.681818,-0.354545
+Istanbul,strict_pct,yoy_pct,12,0.321678,0.209091,0.518182
+Istanbul,economic_top10_pct,mom_pct,12,0.020979,-0.245455,0.172727
+Istanbul,economic_distinct_pct,mom_pct,12,-0.307692,-0.645455,-0.236364

@@ -1,0 +1,155 @@
+region,category,topic,appearances
+Istanbul,Housing,Kira,205
+Istanbul,Housing,Kiracı,61
+Istanbul,Housing,kiracı,25
+Istanbul,Housing,Bir Kira Bir Yuva,6
+Istanbul,Housing,kira,3
+Istanbul,Housing,#kira,2
+Istanbul,Economic,Merkez Bankası,1796
+Istanbul,Economic,#dolar,1080
+Istanbul,Economic,#ZamGeldi,966
+Istanbul,Economic,#enflasyon,865
+Istanbul,Economic,#asgariücret,388
+Istanbul,Economic,Türk Lirası,299
+Istanbul,Economic,Dolar 20,211
+Istanbul,Economic,Kira,205
+Istanbul,Economic,1 Euro,187
+Istanbul,Economic,Asgari Ücret Tespit Komisyonu,172
+Istanbul,Economic,TÜFE,165
+Istanbul,Economic,Enflasyon,164
+Istanbul,Currency,Merkez Bankası,1796
+Istanbul,Currency,#dolar,1080
+Istanbul,Currency,Türk Lirası,299
+Istanbul,Currency,Dolar 20,211
+Istanbul,Currency,1 Euro,187
+Istanbul,Currency,Dolar 26,126
+Istanbul,Currency,6 Euro,122
+Istanbul,Currency,Euro 25,121
+Istanbul,Currency,Dolar 30,117
+Istanbul,Currency,Dolar 21,116
+Istanbul,Currency,Euro 27,111
+Istanbul,Currency,Euro 30,101
+Istanbul,Income/employment,#asgariücret,388
+Istanbul,Income/employment,Asgari Ücret Tespit Komisyonu,172
+Istanbul,Income/employment,#CBMemura35Bin,135
+Istanbul,Income/employment,#OgretmenAsgariUcretli,121
+Istanbul,Income/employment,#asgariucret,118
+Istanbul,Income/employment,#Memura35Bin,107
+Istanbul,Income/employment,Bu EYT,84
+Istanbul,Income/employment,#ABOveMaaşZammıHakkımız,80
+Istanbul,Income/employment,Tüm EYT,74
+Istanbul,Income/employment,#EmniyetAsgariÜcretliOldu,69
+Istanbul,Income/employment,500Bin Kadro Tamam,68
+Istanbul,Income/employment,üçartıbire kadro,63
+Istanbul,Prices,#ZamGeldi,966
+Istanbul,Prices,#enflasyon,865
+Istanbul,Prices,TÜFE,165
+Istanbul,Prices,Enflasyon,164
+Istanbul,Prices,Zamlar,139
+Istanbul,Prices,33 ZAM,136
+Istanbul,Prices,#MemuraRefahZammı,129
+Istanbul,Prices,#TÜFE,128
+Istanbul,Prices,20 ZAM,125
+Istanbul,Prices,ENFLASYON FARKI ZAM DEĞİLDİR,115
+Istanbul,Prices,Sağlığa Zam,113
+Istanbul,Prices,43 ZAM,104
+Istanbul,Education,#kykyurt,190
+Istanbul,Education,#yurtlar,138
+Istanbul,Education,Üniversite,113
+Istanbul,Education,YKS'ye,88
+Istanbul,Education,#KYKBURS,54
+Istanbul,Education,Bugün YKS,44
+Istanbul,Education,İslami Üniversite,41
+Istanbul,Education,#kykburs,41
+Istanbul,Education,Öğrenci,39
+Istanbul,Education,KYK Kredi,36
+Istanbul,Education,Sınavsız Üniversite,30
+Istanbul,Education,Yurtlar,28
+Istanbul,Election,YSK'ya,476
+Istanbul,Election,#AKPyeOYVERME,252
+Istanbul,Election,Seçime 2,217
+Istanbul,Election,Sandık,206
+Istanbul,Election,Seçim,205
+Istanbul,Election,Seçime 10,199
+Istanbul,Election,Yüksek Seçim Kurulu,167
+Istanbul,Election,#secim2023,156
+Istanbul,Election,Seçime 3,156
+Istanbul,Election,Seçime 5,133
+Istanbul,Election,OYLAR ERDOĞANA,127
+Istanbul,Election,#secimlerertelenemez,122
+Türkiye,Education,#kykyurt,192
+Türkiye,Education,#yurtlar,143
+Türkiye,Education,Üniversite,89
+Türkiye,Education,YKS'ye,68
+Türkiye,Education,#KYKBURS,59
+Türkiye,Education,#kykburs,57
+Türkiye,Education,Öğrenci,40
+Türkiye,Education,KYK Kredi,39
+Türkiye,Education,İslami Üniversite,38
+Türkiye,Education,Bugün YKS,37
+Türkiye,Education,#üniversite,32
+Türkiye,Education,#öğrenci,26
+Türkiye,Prices,#ZamGeldi,932
+Türkiye,Prices,#enflasyon,809
+Türkiye,Prices,TÜFE,158
+Türkiye,Prices,Zamlar,156
+Türkiye,Prices,Enflasyon,148
+Türkiye,Prices,#TÜFE,138
+Türkiye,Prices,#MemuraRefahZammı,125
+Türkiye,Prices,Sağlığa Zam,121
+Türkiye,Prices,ENFLASYON FARKI ZAM DEĞİLDİR,115
+Türkiye,Prices,20 ZAM,114
+Türkiye,Prices,33 ZAM,113
+Türkiye,Prices,43 ZAM,109
+Türkiye,Economic,Merkez Bankası,1787
+Türkiye,Economic,#ZamGeldi,932
+Türkiye,Economic,#dolar,879
+Türkiye,Economic,#enflasyon,809
+Türkiye,Economic,#asgariücret,403
+Türkiye,Economic,Türk Lirası,289
+Türkiye,Economic,Kira,205
+Türkiye,Economic,1 Euro,196
+Türkiye,Economic,Dolar 20,196
+Türkiye,Economic,Asgari Ücret Tespit Komisyonu,167
+Türkiye,Economic,TÜFE,158
+Türkiye,Economic,Zamlar,156
+Türkiye,Income/employment,#asgariücret,403
+Türkiye,Income/employment,Asgari Ücret Tespit Komisyonu,167
+Türkiye,Income/employment,#asgariucret,132
+Türkiye,Income/employment,#Memura35Bin,117
+Türkiye,Income/employment,#CBMemura35Bin,117
+Türkiye,Income/employment,#OgretmenAsgariUcretli,102
+Türkiye,Income/employment,#ABOveMaaşZammıHakkımız,98
+Türkiye,Income/employment,Bu EYT,93
+Türkiye,Income/employment,Tüm EYT,75
+Türkiye,Income/employment,#EmniyetAsgariÜcretliOldu,68
+Türkiye,Income/employment,500Bin Kadro Tamam,66
+Türkiye,Income/employment,#öğretmenleremaaşzammı,59
+Türkiye,Currency,Merkez Bankası,1787
+Türkiye,Currency,#dolar,879
+Türkiye,Currency,Türk Lirası,289
+Türkiye,Currency,1 Euro,196
+Türkiye,Currency,Dolar 20,196
+Türkiye,Currency,Dolar 26,137
+Türkiye,Currency,6 Euro,124
+Türkiye,Currency,Dolar 30,121
+Türkiye,Currency,Euro 25,119
+Türkiye,Currency,Euro 27,116
+Türkiye,Currency,Dolar 21,114
+Türkiye,Currency,Euro 30,106
+Türkiye,Housing,Kira,205
+Türkiye,Housing,Kiracı,63
+Türkiye,Housing,kiracı,23
+Türkiye,Housing,kira,3
+Türkiye,Election,YSK'ya,465
+Türkiye,Election,#AKPyeOYVERME,239
+Türkiye,Election,Seçime 2,198
+Türkiye,Election,Seçime 10,198
+Türkiye,Election,#secim2023,185
+Türkiye,Election,Seçim,169
+Türkiye,Election,Seçime 3,166
+Türkiye,Election,Yüksek Seçim Kurulu,163
+Türkiye,Election,Seçime 5,148
+Türkiye,Election,Sandık,140
+Türkiye,Election,OYLAR ERDOĞANA,138
+Türkiye,Election,#Secim2023,132

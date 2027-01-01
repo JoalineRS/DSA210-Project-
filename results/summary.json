@@ -1,0 +1,20 @@
+{
+  "snapshots": 92549,
+  "slots": 4512953,
+  "missing_volume_pct": 56.165264739074395,
+  "valid_days": 730,
+  "days_total": 730,
+  "coverage_threshold": 60,
+  "audit": {
+    "empty_snapshot": 2
+  },
+  "paired": {
+    "matched_days": 365,
+    "mean_diff_pp": 0.007325380727528711,
+    "bootstrap_95": [
+      -0.004013375339743159,
+      0.018956146636319404
+    ]
+  },
+  "files": 24
+}
